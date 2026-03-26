@@ -1,0 +1,31 @@
+# Mapping manifest: University of Cyprus PV digital twin → canonical schema
+# Source: https://zenodo.org/records/15779578  (CC BY 4.0)
+# Last checked: 2026-03-26
+# Status: DRAFT — update column names after downloading the actual CSV
+
+dataset_id: cyprus_pv_v1
+technology: pv
+resolution_sec: 3600      # assumed 
+license: CC BY 4.0
+
+asset:
+  asset_id: cyprus_pv_site1
+  latitude: null           # fill from dataset readme
+  longitude: null
+  installed_capacity_kw: null
+
+variable_mapping:
+  active_power_kw:    "P_kW"
+  poa_wm2:            "Irradiance"
+  ambient_temp_c:     "T_amb"
+  module_temp_c:      "T_mod"         # may not exist
+  humidity_pct:       "RH"
+  wind_speed_ms:      "WindSpeed"
+  rain_flag:          "Rain"          # may be boolean or numeric
+
+unmapped_columns: []
+
+notes:
+  - "Check for gaps around midday — possible irradiance sensor resets"
+  - "Verify whether power column is AC or DC output"
+  - "If module temp is missing, mark as unspecified in observations_long"

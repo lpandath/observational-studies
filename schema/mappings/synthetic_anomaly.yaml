@@ -1,0 +1,33 @@
+# Mapping manifest: Synthetic PV Anomaly Dataset → canonical schema
+# Source: https://zenodo.org/records/8248701  (CC BY 4.0)
+# Last checked: 2026-03-26
+# Status: DRAFT — update after downloading
+
+dataset_id: synthetic_anomaly_pv_v1
+technology: pv
+resolution_sec: null     # check on download
+license: CC BY 4.0
+
+# Multiple synthetic sites expected — one asset row per site
+# asset_id pattern: synth_pv_siteXX
+
+variable_mapping:
+  active_power_kw:   "Power"
+  poa_wm2:           "Irradiance"
+  ambient_temp_c:    "Temperature"
+  wind_speed_ms:     "WindSpeed"     # may not be present
+
+# anomaly labels go into the events table, not observations_long
+event_mapping:
+  anomaly_label:     "anomaly_type"
+  stopping_flag:     "curtailed"     # may not exist
+
+anomaly_types_expected:
+  - soiling
+  - shading
+  - degradation
+  - inverter_fault
+
+notes:
+  - "Multiple sites — loop over site IDs when building assets table"
+  - "Confirm whether labels are per-timestamp or per-window"
