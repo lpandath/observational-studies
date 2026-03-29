@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Interoperable XAI for Renewable Energy — VU 706.128</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css"/>
+<style>
+  :root {
+    --blue:   #2d5fa0;
+    --red:    #c0392b;
+    --green:  #27ae60;
+    --grey:   #555;
+    --light:  #f4f6fa;
+  }
+
+  .reveal { font-family: "Segoe UI", Helvetica, Arial, sans-serif; font-size: 18px; }
+  .reveal h1, .reveal h2, .reveal h3 { color: var(--blue); text-transform: none; }
+  .reveal h2 { font-size: 1.4em; margin-bottom: .3em; }
+  .reveal h3 { font-size: 1em; color: var(--grey); font-weight: 600; margin-bottom: .2em; margin-top: .5em; }
+  .reveal p, .reveal li { font-size: .76em; line-height: 1.45; color: #333; }
+  .reveal ul { margin: .2em 0; padding-left: 1.1em; }
+  .reveal li { margin: .2em 0; }
+  .reveal section { padding: .4em 1em !important; }
+
+  /* two-column layout */
+  .cols { display: flex; gap: 2em; align-items: flex-start; }
+  .col  { flex: 1; }
+
+  /* coloured badge chips */
+  .chip {
+    display: inline-block;
+    padding: .15em .55em;
+    border-radius: 3px;
+    font-size: .72em;
+    font-weight: 700;
+    letter-spacing: .03em;
+    vertical-align: middle;
+  }
+  .chip-pv   { background:#ddeeff; color:#1a4a80; }
+  .chip-wind { background:#e2f5ea; color:#1a5c35; }
+  .chip-both { background:#f3e8ff; color:#5a2a7a; }
+
+  /* dataset card */
+  .ds-card {
+    background: var(--light);
+    border-left: 4px solid var(--blue);
+    padding: .35em .7em;
+    margin: .35em 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .ds-card.wind { border-left-color: var(--green); }
+  .ds-card .ds-name { font-weight: 700; font-size: .75em; color: var(--blue); }
+  .ds-card.wind .ds-name { color: var(--green); }
+  .ds-card .ds-meta { font-size: .68em; color: #666; margin-top: .1em; }
+
+  /* schema table */
+  table.schema { width: 100%; border-collapse: collapse; font-size: .72em; }
+  table.schema th { background: var(--blue); color: #fff; padding: .35em .6em; text-align: left; }
+  table.schema td { padding: .3em .6em; border-bottom: 1px solid #dde; }
+  table.schema tr:nth-child(even) td { background: var(--light); }
+
+  /* DAG SVG container */
+  .dag-wrap { display: flex; justify-content: center; margin: .5em auto; }
+
+  /* split strategy boxes */
+  .split-box {
+    background: var(--light);
+    border: 1px solid #c8d8ee;
+    border-radius: 6px;
+    padding: .6em .9em;
+    margin: .4em 0;
+  }
+  .split-box .tag { font-size: .68em; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--blue); }
+  .split-box.wind .tag { color: var(--green); }
+
+  /* timeline */
+  .timeline { list-style: none; padding: 0; margin: .6em 0; }
+  .timeline li { display: flex; gap: .8em; align-items: baseline; margin: .5em 0; font-size: .8em; }
+  .timeline li .tdate { min-width: 5em; font-weight: 700; color: var(--blue); flex-shrink: 0; }
+
+  /* section label strip at top of some slides */
+  .section-strip {
+    font-size: .65em;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--blue);
+    padding: .25em .8em;
+    border-radius: 3px;
+    margin-bottom: .4em;
+    display: inline-block;
+  }
+  .section-strip.wind { background: var(--green); }
+
+  /* note in italics */
+  .note { font-size: .68em; color: #888; font-style: italic; }
+
+  /* code-style inline */
+  code { font-family: "Consolas", monospace; font-size: .88em; background: #eef; padding: .05em .3em; border-radius: 3px; color: #333; }
+
+  /* rq box */
+  .rq-box {
+    border: 1.5px solid var(--blue);
+    border-radius: 6px;
+    padding: .7em 1em;
+    margin: .5em 0;
+    font-size: .8em;
+    line-height: 1.5;
+  }
+  .rq-box.wind { border-color: var(--green); }
+  .rq-box .rq-label { font-size: .72em; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--blue); margin-bottom: .3em; }
+  .rq-box.wind .rq-label { color: var(--green); }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ─────────────────────── TITLE ─────────────────────── -->
+<section>
+  <h1 style="font-size:1.5em; margin-bottom:.4em;">
+    Interoperable &amp; Explainable AI<br>for Renewable Energy Data
+  </h1>
+  <p style="color:var(--grey); font-size:.85em; margin:0;">
+    Observational Studies &nbsp;·&nbsp; VU 706.128 &nbsp;·&nbsp; 22 April 2026
+  </p>
+  <hr style="border:none; border-top:1px solid #ccc; margin:1em auto; width:60%;"/>
+  <div class="cols" style="justify-content:center; gap:3em;">
+    <div style="text-align:center;">
+      <span class="chip chip-pv">Project 1</span>
+      <p style="margin:.4em 0 0; font-size:.78em; font-weight:600;">PV anomaly detection<br><span style="font-weight:400; color:#666;">Laura</span></p>
+    </div>
+    <div style="text-align:center;">
+      <span class="chip chip-wind">Project 2</span>
+      <p style="margin:.4em 0 0; font-size:.78em; font-weight:600;">Wind turbine underperformance<br><span style="font-weight:400; color:#666;">Jakob</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── MOTIVATION ─────────────────────── -->
+<section>
+  <span class="section-strip">Motivation</span>
+  <h2>Why renewable energy data is hard to benchmark</h2>
+  <div class="cols">
+    <div class="col">
+      <h3>The confounding problem</h3>
+      <ul>
+        <li>Weather drives power output <em>and</em> makes faults harder to see — a cloudy afternoon and a soiled panel can look identical in the data.</li>
+        <li>Season shapes both what the weather does and what counts as "normal" performance.</li>
+        <li>Standard ML benchmarks ignore this structure entirely.</li>
+      </ul>
+      <h3 style="margin-top:.8em;">Why observational study design?</h3>
+      <ul>
+        <li>We cannot run controlled experiments on real sites.</li>
+        <li>Making the causal structure explicit forces us to identify <em>which</em> comparisons are valid.</li>
+        <li>The same logic applies to both PV and wind — so a shared schema is not just convenient, it is methodologically consistent.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>What we are testing</h3>
+      <ul>
+        <li>Can an AI model trained on one dataset explain itself consistently on another?</li>
+        <li>Does the interoperability layer (shared schema + mapping manifests) make those explanations more stable — or just hide the differences?</li>
+        <li>Dual output: course project <em>+</em> joint paper targeting <em>Environmental Research: Energy</em> (IOP).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── RESEARCH QUESTIONS ─────────────────────── -->
+<section>
+  <span class="section-strip">Research questions</span>
+  <h2>One question per project, one shared schema</h2>
+
+  <div class="rq-box">
+    <div class="rq-label"><span class="chip chip-pv">Project 1</span> &nbsp; PV</div>
+    How far does a shared interoperable schema improve the transferability and explanation stability of AI models when distinguishing weather-driven PV power drops from genuinely anomalous behaviour?
+  </div>
+
+  <div class="rq-box wind" style="margin-top:.9em;">
+    <div class="rq-label"><span class="chip chip-wind">Project 2</span> &nbsp; Wind — Jakob</div>
+    Can an interoperable wind-data representation make explanations of turbine underperformance, alarm events, and pre-fault behaviour comparable across different SCADA datasets — and does it also reveal performance shifts after AeroUp installation?
+  </div>
+
+  <p class="note" style="margin-top:.8em;">Both questions hinge on the same structural claim: without a controlled representation, cross-dataset explanation comparisons are not interpretable.</p>
+</section>
+
+<!-- ─────────────────────── DATASETS — PV ─────────────────────── -->
+<section>
+  <span class="section-strip">Datasets</span>
+  <h2>Project 1 — PV data sources</h2>
+  <div class="cols">
+    <div class="col">
+      <div class="ds-card">
+        <div class="ds-name">University of Cyprus PV digital twin</div>
+        <div class="ds-meta">
+          Real site &nbsp;·&nbsp; hourly resolution &nbsp;·&nbsp; ~4 MB<br>
+          Fields: <code>P_kW</code>, <code>Irradiance</code>, <code>T_amb</code>, <code>RH</code>, <code>WindSpeed</code>, <code>Rain</code><br>
+          License: CC BY 4.0 &nbsp;·&nbsp; Zenodo
+        </div>
+      </div>
+      <div class="ds-card" style="margin-top:.6em;">
+        <div class="ds-name">Synthetic PV anomaly benchmark</div>
+        <div class="ds-meta">
+          Labelled fault types (soiling, shading, inverter faults, …) &nbsp;·&nbsp; 205 MB<br>
+          Used for: training the anomaly classifier; holds out at least one fault type for generalisation tests.<br>
+          License: CC BY 4.0 &nbsp;·&nbsp; Zenodo
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <h3>What the Cyprus dataset gives us</h3>
+      <ul>
+        <li>Real operational data — including messy gaps, sensor resets, and unlabelled dips.</li>
+        <li>Weather columns are co-located with power, so we do not need to join external sources for the core confounders.</li>
+        <li>Transfer target: a model trained on labelled synthetic data, evaluated here without retraining.</li>
+      </ul>
+      <h3 style="margin-top:.8em;">What the synthetic benchmark gives us</h3>
+      <ul>
+        <li>Ground-truth labels make explanation evaluation tractable.</li>
+        <li>Multiple fault types → site-wise and fault-type holdouts for OOD testing.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── DATASETS — WIND ─────────────────────── -->
+<section>
+  <span class="section-strip wind">Datasets</span>
+  <h2>Project 2 — Wind data sources &nbsp;<span class="chip chip-wind" style="font-size:.6em;">Jakob</span></h2>
+  <div class="cols">
+    <div class="col">
+      <div class="ds-card wind">
+        <div class="ds-name">Hill of Towie SCADA</div>
+        <div class="ds-meta">
+          10-min resolution &nbsp;·&nbsp; alarm logs &nbsp;·&nbsp; 12.6 GB<br>
+          Includes AeroUp upgrade install dates → natural experiment<br>
+          Fields: wind speed, power, rotor/generator RPM, pitch angle, nacelle temp
+        </div>
+      </div>
+      <div class="ds-card wind" style="margin-top:.6em;">
+        <div class="ds-name">CARE-to-Compare v6</div>
+        <div class="ds-meta">
+          Multi-farm fault benchmark &nbsp;·&nbsp; 5.5 GB<br>
+          Used for: cross-farm explanation comparisons<br>
+          License: publicly available
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="ds-card" style="border-left-color:#7a5cb8;">
+        <div class="ds-name" style="color:#5a2a7a;">ENTSO-E PECD 2021.3 <span class="chip chip-both">Both projects</span></div>
+        <div class="ds-meta">
+          Climatic capacity factors &nbsp;·&nbsp; hourly, pan-European grid<br>
+          Used as macro-level context to check whether site-level anomalies correlate with regional weather regimes
+        </div>
+      </div>
+      <p style="margin-top:.8em; font-size:.78em; color:#444;">
+        The Hill of Towie dataset is the key asset for Jakob's study — the AeroUp install dates create a pre/post structure that functions as a quasi-experiment within an observational design.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── DAG — PV ─────────────────────── -->
+<section>
+  <span class="section-strip">Causal structure</span>
+  <h2>DAG — PV: what confounds the anomaly label</h2>
+
+  <!-- Inline SVG recreation of the DAG from notebooks/01_dag_pv.ipynb -->
+  <div class="dag-wrap">
+    <svg width="640" height="200" viewBox="0 0 640 200" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+      <!-- node fills -->
+      <!-- Season -->
+      <ellipse cx="80"  cy="80"  rx="60" ry="28" fill="#e07070" stroke="#b05050" stroke-width="1.5"/>
+      <text x="80"  y="85"  text-anchor="middle" fill="#fff" font-weight="600">Season</text>
+      <!-- Weather -->
+      <ellipse cx="240" cy="80"  rx="60" ry="28" fill="#e07070" stroke="#b05050" stroke-width="1.5"/>
+      <text x="240" y="85"  text-anchor="middle" fill="#fff" font-weight="600">Weather</text>
+      <!-- Anomaly -->
+      <ellipse cx="240" cy="160" rx="60" ry="28" fill="#7090e0" stroke="#4060b0" stroke-width="1.5"/>
+      <text x="240" y="165" text-anchor="middle" fill="#fff" font-weight="600">Anomaly</text>
+      <!-- Power -->
+      <ellipse cx="420" cy="120" rx="55" ry="28" fill="#aaaaaa" stroke="#888" stroke-width="1.5"/>
+      <text x="420" y="125" text-anchor="middle" fill="#fff" font-weight="600">Power</text>
+      <!-- Label -->
+      <ellipse cx="570" cy="120" rx="55" ry="28" fill="#aaaaaa" stroke="#888" stroke-width="1.5"/>
+      <text x="570" y="125" text-anchor="middle" fill="#fff" font-weight="600">Label</text>
+
+      <!-- arrows — marker def -->
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#555"/>
+        </marker>
+      </defs>
+      <!-- Season → Weather -->
+      <line x1="141" y1="80" x2="178" y2="80" stroke="#555" stroke-width="1.8" marker-end="url(#arr)"/>
+      <!-- Season → Power -->
+      <line x1="120" y1="98" x2="378" y2="113" stroke="#555" stroke-width="1.8" marker-end="url(#arr)" stroke-dasharray="5,3"/>
+      <!-- Weather → Power -->
+      <line x1="296" y1="92" x2="367" y2="110" stroke="#555" stroke-width="1.8" marker-end="url(#arr)"/>
+      <!-- Weather → Label (back-door path — highlight in red) -->
+      <line x1="299" y1="80" x2="513" y2="113" stroke="#c0392b" stroke-width="2" marker-end="url(#arr)"/>
+      <!-- Anomaly → Power -->
+      <line x1="294" y1="148" x2="368" y2="132" stroke="#555" stroke-width="1.8" marker-end="url(#arr)"/>
+      <!-- Anomaly → Label -->
+      <line x1="296" y1="158" x2="513" y2="130" stroke="#555" stroke-width="1.8" marker-end="url(#arr)"/>
+      <!-- Power → Label -->
+      <line x1="476" y1="120" x2="514" y2="120" stroke="#555" stroke-width="1.8" marker-end="url(#arr)"/>
+
+      <!-- back-door label -->
+      <text x="415" y="73" text-anchor="middle" fill="#c0392b" font-size="11" font-style="italic">back-door path</text>
+
+      <!-- legend -->
+      <rect x="20" y="168" width="12" height="12" rx="2" fill="#e07070"/>
+      <text x="36" y="179" fill="#555" font-size="11">Confounder</text>
+      <rect x="115" y="168" width="12" height="12" rx="2" fill="#7090e0"/>
+      <text x="131" y="179" fill="#555" font-size="11">Cause of interest</text>
+      <rect x="240" y="168" width="12" height="12" rx="2" fill="#aaaaaa"/>
+      <text x="256" y="179" fill="#555" font-size="11">Outcome</text>
+    </svg>
+  </div>
+
+  <div class="cols" style="margin-top:.3em;">
+    <div class="col">
+      <h3>What the DAG says</h3>
+      <ul>
+        <li><strong>Season → Weather → Label</strong>: irradiance and temperature vary by season, so seasonal comparisons without weather controls are spurious.</li>
+        <li><strong>Weather → Label</strong> (red): clouds or rain can cause a power drop that looks like a fault — this is the back-door path we must block.</li>
+        <li><strong>Anomaly → Power → Label</strong>: the path we actually want to identify.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>Identification strategy</h3>
+      <ul>
+        <li>Condition on weather variables (<code>ghi_wm2</code>, <code>ambient_temp_c</code>, <code>humidity_pct</code>) in every model.</li>
+        <li>Stratify or match on weather regime before comparing SHAP explanations across datasets.</li>
+        <li>This is what distinguishes an observational study design from just running a classifier.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── CANONICAL SCHEMA ─────────────────────── -->
+<section>
+  <span class="section-strip">Shared infrastructure</span>
+  <h2>Canonical schema — three tables, two technologies</h2>
+  <div class="cols">
+    <div class="col">
+      <table class="schema">
+        <thead>
+          <tr><th>Table</th><th>One row = …</th><th>Key fields</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>assets</code></td>
+            <td>one site or turbine</td>
+            <td><code>asset_id</code>, <code>technology</code>, <code>dataset_id</code>, capacity</td>
+          </tr>
+          <tr>
+            <td><code>observations_long</code></td>
+            <td>one measurement of one variable</td>
+            <td><code>timestamp_utc</code>, <code>variable_name</code>, <code>value</code>, <code>unit_ucum</code></td>
+          </tr>
+          <tr>
+            <td><code>events</code></td>
+            <td>one anomaly, alarm, or upgrade</td>
+            <td><code>event_type</code>, <code>event_code</code>, <code>event_label</code>, <code>stopping_flag</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:.5em;">All units follow UCUM strings (e.g. <code>W/m2</code>, <code>Cel</code>, <code>m/s</code>). Units are stored per row, not assumed from the column name.</p>
+    </div>
+    <div class="col">
+      <h3>Why long format?</h3>
+      <ul>
+        <li>PV and wind sensors differ — wide-matrix alignment breaks when columns don't match across datasets.</li>
+        <li>Long format lets us add new variables without schema migrations.</li>
+        <li><code>source_field</code> records the original column name, so the mapping is always inspectable.</li>
+      </ul>
+      <h3 style="margin-top:.8em;">Mapping manifests</h3>
+      <ul>
+        <li>One <code>.yaml</code> file per dataset (e.g. <code>cyprus_pv.yaml</code>, <code>synthetic_anomaly.yaml</code>).</li>
+        <li>Versioned and tracked in git → any ETL run is reproducible.</li>
+        <li>Jakob's wind datasets get the same treatment — same schema, different manifests.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── SPLIT STRATEGY ─────────────────────── -->
+<section>
+  <span class="section-strip">Evaluation design</span>
+  <h2>Split strategy — how we avoid leakage</h2>
+  <div class="cols">
+    <div class="col">
+      <h3><span class="chip chip-pv">PV</span> Cyprus digital twin</h3>
+      <div class="split-box">
+        <div class="tag">Temporal split</div>
+        <p style="margin:.4em 0 0;">70 % train &nbsp;/&nbsp; 15 % val &nbsp;/&nbsp; 15 % test, in chronological order.<br>
+        Reason: weather patterns are autocorrelated — a random split would leak future irradiance structure into training.</p>
+      </div>
+      <h3 style="margin-top:.8em;"><span class="chip chip-pv">PV</span> Synthetic anomaly benchmark</h3>
+      <div class="split-box">
+        <div class="tag">Site-wise holdout</div>
+        <p style="margin:.4em 0 0;">Hold out 1–2 full sites. Tests whether the model generalises to a new installation, not just new time steps from the same site.</p>
+      </div>
+      <div class="split-box" style="margin-top:.5em;">
+        <div class="tag">Fault-type holdout</div>
+        <p style="margin:.4em 0 0;">Hold out at least one fault type entirely. Tests out-of-distribution generalisation — can the model and its explanations handle a fault it has never seen?</p>
+      </div>
+    </div>
+    <div class="col">
+      <h3><span class="chip chip-wind">Wind</span> Hill of Towie — Jakob</h3>
+      <div class="split-box wind">
+        <div class="tag">Pre / post AeroUp split</div>
+        <p style="margin:.4em 0 0;">The upgrade install dates act as a natural experiment boundary. Pre-upgrade data trains the baseline; post-upgrade data tests whether explanations shift — and whether the shift is attributable to the upgrade or to changing wind regimes.</p>
+      </div>
+      <div class="split-box wind" style="margin-top:.5em;">
+        <div class="tag">Controls</div>
+        <p style="margin:.4em 0 0;">Wind regime and turbine fixed effects are included to separate the upgrade effect from seasonal or cross-turbine confounding.</p>
+      </div>
+      <p class="note" style="margin-top:.6em;">All split boundaries are defined before any model is touched — no post-hoc reshuffling.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────────────────── WHAT COMES NEXT ─────────────────────── -->
+<section>
+  <span class="section-strip">Roadmap</span>
+  <h2>What comes next</h2>
+  <ul class="timeline">
+    <li>
+      <span class="tdate">Now – May</span>
+      <span>ETL both PV datasets into canonical schema via mapping manifests. Baseline models (gradient boosting + SHAP). First pass at explanation stability audit across datasets.</span>
+    </li>
+    <li>
+      <span class="tdate">10 June</span>
+      <span>Results presentation. Core question answered: do SHAP explanations hold when we transfer across datasets and control for weather? Where do they break?</span>
+    </li>
+    <li>
+      <span class="tdate">After course</span>
+      <span>Merge PV (Project 1) and Wind (Project 2) into a single paper. Submit to <em>Environmental Research: Energy</em> (IOP Open Access). Shared schema and manifests go to Zenodo as a reproducible artefact.</span>
+    </li>
+  </ul>
+  <hr style="border:none; border-top:1px solid #dde; margin:1em auto; width:80%;"/>
+  <div class="cols" style="margin-top:.6em;">
+    <div class="col">
+      <h3>Open questions for discussion</h3>
+      <ul>
+        <li>Is weather-regime matching sufficient, or do we also need propensity weighting?</li>
+        <li>How sensitive are SHAP values to the temporal split boundary?</li>
+      </ul>
+    </div>
+    <div class="col">
+      <h3>What we have already</h3>
+      <ul>
+        <li>DAG formalised and reviewed.</li>
+        <li>Schema implemented (<code>canonical.py</code>) and two mapping manifests drafted.</li>
+        <li>Datasets identified, licensed, and downloadable.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</div><!-- /slides -->
+</div><!-- /reveal -->
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    controls: true,
+    progress: true,
+    center: false,
+    width: 1100,
+    height: 680,
+    margin: 0.06,
+  });
+</script>
+</body>
+</html>

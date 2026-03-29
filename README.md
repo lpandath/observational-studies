@@ -20,6 +20,17 @@ presentation/    slide outlines
 data/raw/        datasets (not tracked)
 ```
 
+## Presentation
+
+Open `presentation/slides.html` directly in a browser — no build step needed.
+
+```bash
+open presentation/slides.html        # macOS
+xdg-open presentation/slides.html   # Linux
+```
+
+Navigate with arrow keys or click the on-screen controls. Use `F` for fullscreen, `S` for speaker notes, `Esc` to overview all slides.
+
 ## Datasets
 
 All datasets are openly available on Zenodo. See the mapping manifests in `schema/mappings/` for sources and licenses.
